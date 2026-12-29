@@ -314,7 +314,7 @@ class FreshServiceConnector(BaseConnector):
 
         # Now post process the data,  uncomment code as you deem fit
         # Add the response into the data section
-        if not ("404" in str(response)):
+        if "404" not in str(response):
             action_result.add_data(response.json())
         else:
             response_str = """{"http_response": "404"}"""
@@ -327,7 +327,7 @@ class FreshServiceConnector(BaseConnector):
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
-        if not ("404" in str(response)):
+        if "404" not in str(response):
             success_message = "Got ticket ID " + str(response.json()["ticket"]["id"])
             self.save_progress("Successfully fetched ticket information")
             return action_result.set_status(phantom.APP_SUCCESS, success_message)
