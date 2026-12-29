@@ -49,20 +49,40 @@ class FreshServiceConnector(BaseConnector):
     @staticmethod
     def _validate_ticket_id(action_result, value):
         if isinstance(value, bool):
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "Parameter 'ticket_id' must be a positive integer"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, "Parameter 'ticket_id' must be a positive integer"
+                ),
+                None,
+            )
         try:
             value = int(value)
         except (TypeError, ValueError):
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "Parameter 'ticket_id' must be a positive integer"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, "Parameter 'ticket_id' must be a positive integer"
+                ),
+                None,
+            )
         if value <= 0:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "Parameter 'ticket_id' must be a positive integer"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, "Parameter 'ticket_id' must be a positive integer"
+                ),
+                None,
+            )
         return RetVal(phantom.APP_SUCCESS, str(value))
 
     def _process_empty_response(self, response, action_result):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -87,14 +107,21 @@ class FreshServiceConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -139,7 +166,9 @@ class FreshServiceConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = self._base_url + endpoint
@@ -152,7 +181,12 @@ class FreshServiceConnector(BaseConnector):
                 **kwargs,
             )
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -167,7 +201,9 @@ class FreshServiceConnector(BaseConnector):
 
         self.save_progress("Connecting to endpoint")
         # make rest call
-        ret_val, response = self._make_rest_call("riot-orro-test.freshservice.com", action_result, params=None, headers=None)
+        ret_val, response = self._make_rest_call(
+            "riot-orro-test.freshservice.com", action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -227,7 +263,9 @@ class FreshServiceConnector(BaseConnector):
                 "group_id": int(group_id),
             }
 
-        response = requests.request("POST", url, auth=HTTPBasicAuth(self._api_key, ":X"), json=payload)
+        response = requests.request(
+            "POST", url, auth=HTTPBasicAuth(self._api_key, ":X"), json=payload
+        )
 
         # Now post process the data,  uncomment code as you deem fit.
         # Add the response into the data section, after testing response as an invalid ticket gives no
@@ -246,7 +284,9 @@ class FreshServiceConnector(BaseConnector):
             return action_result.set_status(phantom.APP_SUCCESS, success_message)
         else:
             # For now return Error with a message, in case of success we don't set the message, but use the summary
-            return action_result.set_status(phantom.APP_ERROR, "Ticket could not be created, check response data.")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Ticket could not be created, check response data."
+            )
 
     def _handle_get_ticket(self, param):
         # Implement the handler here
@@ -328,7 +368,9 @@ class FreshServiceConnector(BaseConnector):
         else:
             payload = {"body": body, "private": False}
 
-        response = requests.request("POST", url, auth=HTTPBasicAuth(self._api_key, ":X"), json=payload)
+        response = requests.request(
+            "POST", url, auth=HTTPBasicAuth(self._api_key, ":X"), json=payload
+        )
 
         # Now post process the data,  uncomment code as you deem fit.
         # Add the response into the data section, after testing response as an invalid ticket gives no
@@ -342,12 +384,16 @@ class FreshServiceConnector(BaseConnector):
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
         if "conversation" in response.json():
-            success_message = "Note created with conversation ID " + str(response.json()["conversation"]["id"])
+            success_message = "Note created with conversation ID " + str(
+                response.json()["conversation"]["id"]
+            )
             self.save_progress(success_message)
             return action_result.set_status(phantom.APP_SUCCESS, success_message)
         else:
             # For now return Error with a message, in case of success we don't set the message, but use the summary
-            return action_result.set_status(phantom.APP_ERROR, "Ticket could not be created, check response data.")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Ticket could not be created, check response data."
+            )
 
     def _handle_update_ticket(self, param):
         # Implement the handler here
@@ -390,7 +436,10 @@ class FreshServiceConnector(BaseConnector):
                     payload = {
                         "priority": int(update_priority),
                         "status": int(update_status),
-                        "custom_fields": {update_custom_field: update_custom_field_value, "assigned_team": "Security"},
+                        "custom_fields": {
+                            update_custom_field: update_custom_field_value,
+                            "assigned_team": "Security",
+                        },
                         "responder_id": int(responder_id),
                         "category": category,
                         "sub_category": sub_category,
@@ -418,14 +467,20 @@ class FreshServiceConnector(BaseConnector):
             if not responder_id == "":
                 payload = {
                     "status": int(update_status),
-                    "custom_fields": {update_custom_field: update_custom_field_value, "assigned_team": "Security"},
+                    "custom_fields": {
+                        update_custom_field: update_custom_field_value,
+                        "assigned_team": "Security",
+                    },
                     "responder_id": int(responder_id),
                     "category": category,
                     "sub_category": sub_category,
                     "item_category": item_category,
                 }
             else:
-                payload = {"status": int(update_status), "custom_fields": {update_custom_field: update_custom_field_value}}
+                payload = {
+                    "status": int(update_status),
+                    "custom_fields": {update_custom_field: update_custom_field_value},
+                }
         elif not responder_id == "":
             payload = {
                 "status": int(update_status),
@@ -440,11 +495,15 @@ class FreshServiceConnector(BaseConnector):
 
         # Create the URL depending on bypass_mandatory being true or not.
         if not bypass_mandatory == "":
-            url = "https://" + self._base_url + update_endpoint + ticket_id + "?bypass_mandatory=true"
+            url = (
+                "https://" + self._base_url + update_endpoint + ticket_id + "?bypass_mandatory=true"
+            )
         else:
             url = "https://" + self._base_url + update_endpoint + ticket_id
 
-        response = requests.request("PUT", url, auth=HTTPBasicAuth(self._api_key, ":X"), json=payload)
+        response = requests.request(
+            "PUT", url, auth=HTTPBasicAuth(self._api_key, ":X"), json=payload
+        )
 
         # Now post process the data,  uncomment code as you deem fit
 
@@ -462,7 +521,9 @@ class FreshServiceConnector(BaseConnector):
             return action_result.set_status(phantom.APP_SUCCESS, "Ticket was updated.")
         else:
             # For now return Error with a message, in case of success we don't set the message, but use the summary
-            return action_result.set_status(phantom.APP_ERROR, "Ticket could not be updated, check response data.")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Ticket could not be updated, check response data."
+            )
 
     def handle_action(self, param):
         ret_val = phantom.APP_SUCCESS
@@ -526,7 +587,9 @@ def main():
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
