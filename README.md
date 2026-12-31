@@ -4,7 +4,7 @@ Publisher: Orro Group <br>
 Connector Version: 1.1.2 <br>
 Product Vendor: freshworks <br>
 Product Name: freshservice <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 Fresh Service ITSM integration app
 
