@@ -1,4 +1,4 @@
-# File: freshservice_connector.py
+# This source file is freshservice_connector.py.
 
 # Copyright (c) Orro Group, 2023-2026
 

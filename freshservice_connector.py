@@ -1,4 +1,4 @@
-# File: freshservice_connector.py
+# This source file is freshservice_connector.py.
 
 # Copyright (c) Orro Group, 2023-2026
 
@@ -22,7 +22,6 @@ import json
 import phantom.app as phantom
 
 # Usage of the consts file is recommended
-# from freshservice_consts import *
 import requests
 from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
@@ -176,7 +175,6 @@ class FreshServiceConnector(BaseConnector):
         try:
             r = request_func(
                 url,
-                # auth=(username, password),  # basic authentication
                 verify=config.get("verify_server_cert", False),
                 **kwargs,
             )
@@ -209,7 +207,6 @@ class FreshServiceConnector(BaseConnector):
             # the call to the 3rd party device or service failed, action result should contain all the error details
             # for now the return is commented out, but after implementation, return from here
             self.save_progress("Test Connectivity Failed.")
-            # return action_result.get_status()
 
         # Return success
         self.save_progress("Test Connectivity Passed")
@@ -272,9 +269,6 @@ class FreshServiceConnector(BaseConnector):
         action_result.add_data(response.json())
 
         # Add a dictionary that is made up of the most important values from data into the summary
-        # summary = action_result.update_summary({})
-        # summary['ticket_id'] = (response.json()['ticket']['id'])
-        # summary['summ'] = "Ticket created with ID " + str((response.json()['ticket']['id']))
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
@@ -322,8 +316,6 @@ class FreshServiceConnector(BaseConnector):
             action_result.add_data(response_json)
 
         # Add a dictionary that is made up of the most important values from data into the summary
-        # summary = action_result.update_summary({})
-        # summary['summ'] = "Got ticket ID " + str((response.json()['ticket']['id']))
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
@@ -377,9 +369,6 @@ class FreshServiceConnector(BaseConnector):
         action_result.add_data(response.json())
 
         # Add a dictionary that is made up of the most important values from data into the summary
-        # summary = action_result.update_summary({})
-        # summary['ticket_id'] = (response.json()['ticket']['id'])
-        # summary['summ'] = "Ticket created with ID " + str((response.json()['ticket']['id']))
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
@@ -511,8 +500,6 @@ class FreshServiceConnector(BaseConnector):
         action_result.add_data(response.json())
 
         # Add a dictionary that is made up of the most important values from data into the summary
-        # summary = action_result.update_summary({})
-        # summary['num_data'] = len(action_result['data'])
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
